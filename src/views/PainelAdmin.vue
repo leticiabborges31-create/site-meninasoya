@@ -81,7 +81,7 @@
                 </span>
                 <span class="meta-chip">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                  {{ p.uf }}
+                  {{ p.cidade?.nome ? p.cidade.nome + ' / ' + p.cidade.uf : p.cidade?.uf || '—' }}
                 </span>
                 <span class="meta-chip">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -232,7 +232,13 @@
                 <td>{{ formatarData(a.data) }}</td>
                 <td>{{ a.professorNome || '—' }}</td>
                 <td>{{ a.localizacao || '—' }}</td>
-                <td>
+                <td class="acoes-col">
+                  <button @click="abrirEditarAtividade(a)" class="btn-editar" title="Editar">
+                    <svg class="icon-delete" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                  </button>
                   <button @click="deletarAtividade(a.id)" class="btn-apagar" title="Apagar">
                     <svg class="icon-delete" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <polyline points="3 6 5 6 21 6"/>
@@ -274,17 +280,14 @@
                 <input v-model="aluno.idade" type="number" placeholder="Idade" class="form-input" />
               </div>
               <div class="form-group">
-                <label>UF</label>
-                <select v-model="aluno.uf" class="form-input">
-                  <option value="">Selecione o estado</option>
-                  <option v-for="uf in ufs" :key="uf" :value="uf">{{ uf }}</option>
-                </select>
+                <label>Cidade</label>
+                <CidadeSelect v-model="aluno.cidadeId" placeholder="Digite a cidade..." input-id="aluno-cidade" />
               </div>
               <div class="form-group">
-                <label>Escola</label>
+                <label>Instituição</label>
                 <select v-model="aluno.escolaId" class="form-input">
-                  <option value="">Selecione a escola</option>
-                  <option v-for="e in escolas" :key="e.id" :value="e.id">{{ e.nome }} ({{ e.uf }})</option>
+                  <option value="">Selecione a instituição</option>
+                  <option v-for="e in escolas" :key="e.id" :value="e.id">{{ e.nome }} ({{ e.cidade?.uf || '' }})</option>
                 </select>
               </div>
             </div>
@@ -325,7 +328,7 @@
               <tr v-for="a in alunos" :key="a.id">
                 <td>{{ a.nome }}</td>
                 <td>{{ a.idade }}</td>
-                <td>{{ a.uf }}</td>
+                <td>{{ a.cidade ? a.cidade.nome + ' / ' + a.cidade.uf : '—' }}</td>
                 <td>{{ a.escola?.nome || '—' }}</td>
                 <td>
                   <button @click="deletarAluno(a.id)" class="btn-apagar" title="Apagar">
@@ -369,7 +372,7 @@
                 <th>Nome</th>
                 <th>CPF</th>
                 <th>UF</th>
-                <th>Escola</th>
+                <th>Instituição</th>
                 <th>Status</th>
                 <th>Ações</th>
               </tr>
@@ -379,7 +382,7 @@
                 <td>{{ p.email }}</td>
                 <td>{{ p.nome }}</td>
                 <td>{{ p.cpf }}</td>
-                <td>{{ p.uf }}</td>
+                <td>{{ p.cidade ? p.cidade.nome + ' / ' + p.cidade.uf : '—' }}</td>
                 <td>{{ p.escola }}</td>
                 <td><span :class="['badge-status', p.status?.toLowerCase()]">{{ p.status }}</span></td>
                 <td class="acoes">
@@ -416,10 +419,10 @@
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
               <polyline points="9 22 9 12 15 12 15 22"/>
             </svg>
-            <h2 class="secao-titulo">Escolas e Universidades</h2>
+            <h2 class="secao-titulo">Instituições Participantes</h2>
             <button @click="mostrarFormEscola = !mostrarFormEscola" class="btn-novo">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              {{ mostrarFormEscola ? 'Cancelar' : 'Nova Escola' }}
+              {{ mostrarFormEscola ? 'Cancelar' : 'Nova Instituição' }}
             </button>
           </div>
 
@@ -442,18 +445,35 @@
               </div>
               <div class="form-group">
                 <label>Cidade</label>
-                <input v-model="escola.cidade" type="text" placeholder="Ex: São Luís" class="form-input" />
-              </div>
-              <div class="form-group">
-                <label>UF</label>
-                <select v-model="escola.uf" class="form-input">
-                  <option value="">Selecione</option>
-                  <option v-for="uf in ufs" :key="uf" :value="uf">{{ uf }}</option>
-                </select>
+                <CidadeSelect v-model="escola.cidadeId" placeholder="Digite a cidade..." input-id="escola-cidade" />
               </div>
               <div class="form-group full">
                 <label>E-mail de contato (opcional)</label>
                 <input v-model="escola.emailContato" type="email" placeholder="contato@escola.edu.br" class="form-input" />
+              </div>
+              <div class="form-group full">
+                <label>Nível Educacional</label>
+                <div class="radio-group">
+                  <label class="radio-option"><input type="radio" v-model="escola.nivelEducacional" value="EDUCACAO_BASICA" /> Educação Básica</label>
+                  <label class="radio-option"><input type="radio" v-model="escola.nivelEducacional" value="ENSINO_SUPERIOR" /> Ensino Superior</label>
+                </div>
+              </div>
+              <div class="form-group full">
+                <label>Natureza</label>
+                <div class="radio-group">
+                  <label class="radio-option"><input type="radio" v-model="escola.natureza" value="PUBLICA" /> Pública</label>
+                  <label class="radio-option"><input type="radio" v-model="escola.natureza" value="PRIVADA" /> Privada</label>
+                  <label class="radio-option"><input type="radio" v-model="escola.natureza" value="COMUNITARIA" /> Comunitária</label>
+                </div>
+              </div>
+              <div class="form-group full">
+                <label>Esfera Administrativa</label>
+                <div class="radio-group">
+                  <label class="radio-option"><input type="radio" v-model="escola.esferaAdministrativa" value="MUNICIPAL" /> Municipal</label>
+                  <label class="radio-option"><input type="radio" v-model="escola.esferaAdministrativa" value="ESTADUAL" /> Estadual</label>
+                  <label class="radio-option"><input type="radio" v-model="escola.esferaAdministrativa" value="FEDERAL" /> Federal</label>
+                  <label class="radio-option"><input type="radio" v-model="escola.esferaAdministrativa" value="OUTRO" /> Outro</label>
+                </div>
               </div>
             </div>
             <button @click="salvarEscola" class="btn-salvar">
@@ -461,24 +481,23 @@
                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2z"/>
                 <polyline points="17 6 12 13 7 8"/>
               </svg>
-              Cadastrar Escola
+              Cadastrar Instituição
             </button>
           </div>
 
-          <!-- TABELA DE ESCOLAS -->
+          <!-- TABELA DE INSTITUIÇÕES -->
           <div v-if="escolas.length === 0 && !mostrarFormEscola" class="vazio">
             <svg class="icon-vazio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
             </svg>
-            Nenhuma escola cadastrada.
+            Nenhuma instituição cadastrada.
           </div>
           <table v-else-if="escolas.length > 0" class="tabela">
             <thead>
               <tr>
                 <th>Nome</th>
                 <th>Tipo</th>
-                <th>Cidade</th>
-                <th>UF</th>
+                <th>Cidade / UF</th>
                 <th>Alunas</th>
                 <th>Ações</th>
               </tr>
@@ -487,8 +506,7 @@
               <tr v-for="e in escolas" :key="e.id">
                 <td>{{ e.nome }}</td>
                 <td>{{ tipoLabel(e.tipo) }}</td>
-                <td>{{ e.cidade }}</td>
-                <td>{{ e.uf }}</td>
+                <td>{{ e.cidade ? e.cidade.nome + ' / ' + e.cidade.uf : '—' }}</td>
                 <td>
                   <span class="badge-count">{{ e.totalAlunos }}</span>
                 </td>
@@ -535,18 +553,35 @@
             </div>
             <div class="form-group">
               <label>Cidade</label>
-              <input v-model="editandoEscola.cidade" type="text" class="form-input" />
-            </div>
-            <div class="form-group">
-              <label>UF</label>
-              <select v-model="editandoEscola.uf" class="form-input">
-                <option value="">Selecione</option>
-                <option v-for="uf in ufs" :key="uf" :value="uf">{{ uf }}</option>
-              </select>
+              <CidadeSelect v-model="editandoEscola.cidadeId" placeholder="Digite a cidade..." input-id="editar-escola-cidade" />
             </div>
             <div class="form-group full">
               <label>E-mail de contato</label>
               <input v-model="editandoEscola.emailContato" type="email" class="form-input" />
+            </div>
+            <div class="form-group full">
+              <label>Nível Educacional</label>
+              <div class="radio-group">
+                <label class="radio-option"><input type="radio" v-model="editandoEscola.nivelEducacional" value="EDUCACAO_BASICA" /> Educação Básica</label>
+                <label class="radio-option"><input type="radio" v-model="editandoEscola.nivelEducacional" value="ENSINO_SUPERIOR" /> Ensino Superior</label>
+              </div>
+            </div>
+            <div class="form-group full">
+              <label>Natureza</label>
+              <div class="radio-group">
+                <label class="radio-option"><input type="radio" v-model="editandoEscola.natureza" value="PUBLICA" /> Pública</label>
+                <label class="radio-option"><input type="radio" v-model="editandoEscola.natureza" value="PRIVADA" /> Privada</label>
+                <label class="radio-option"><input type="radio" v-model="editandoEscola.natureza" value="COMUNITARIA" /> Comunitária</label>
+              </div>
+            </div>
+            <div class="form-group full">
+              <label>Esfera Administrativa</label>
+              <div class="radio-group">
+                <label class="radio-option"><input type="radio" v-model="editandoEscola.esferaAdministrativa" value="MUNICIPAL" /> Municipal</label>
+                <label class="radio-option"><input type="radio" v-model="editandoEscola.esferaAdministrativa" value="ESTADUAL" /> Estadual</label>
+                <label class="radio-option"><input type="radio" v-model="editandoEscola.esferaAdministrativa" value="FEDERAL" /> Federal</label>
+                <label class="radio-option"><input type="radio" v-model="editandoEscola.esferaAdministrativa" value="OUTRO" /> Outro</label>
+              </div>
             </div>
           </div>
           <div class="modal-footer">
@@ -577,11 +612,8 @@
               <input v-model="editando.idade" type="number" class="form-input" />
             </div>
             <div class="form-group">
-              <label>UF</label>
-              <select v-model="editando.uf" class="form-input">
-                <option value="">Selecione</option>
-                <option v-for="uf in ufs" :key="uf" :value="uf">{{ uf }}</option>
-              </select>
+              <label>Cidade</label>
+              <CidadeSelect v-model="editando.cidadeId" placeholder="Digite a cidade..." input-id="editar-prof-cidade" />
             </div>
             <div class="form-group full">
               <label>Escola</label>
@@ -614,6 +646,49 @@
           <div class="modal-footer">
             <button @click="confirmarResetSenha" class="btn-salvar">Confirmar</button>
             <button @click="modalSenha = false" class="btn-cancelar">Cancelar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL EDITAR ATIVIDADE -->
+      <div v-if="modalEdicaoAtividade" class="modal-overlay" @click.self="modalEdicaoAtividade = false">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h3>Editar Atividade</h3>
+            <button @click="modalEdicaoAtividade = false" class="modal-fechar">&times;</button>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Título</label>
+              <input v-model="editandoAtividade.titulo" type="text" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label>Data</label>
+              <input v-model="editandoAtividade.data" type="date" class="form-input" />
+            </div>
+            <div class="form-group full">
+              <label>Descrição</label>
+              <textarea v-model="editandoAtividade.descricao" class="form-textarea" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" v-model="editandoAtividade.temLocalizacao" class="checkbox-input" />
+                Tem localização?
+              </label>
+              <input v-if="editandoAtividade.temLocalizacao" v-model="editandoAtividade.localizacao" type="text" placeholder="Ex: UFMA-CCET, Sala 10" class="form-input mt-sm" />
+            </div>
+            <div class="form-group full">
+              <label>Imagem 1 (deixe vazio para manter a atual)</label>
+              <input type="file" @change="e => editandoAtividade.foto = e.target.files[0]" accept="image/*" class="form-input" />
+            </div>
+            <div class="form-group full">
+              <label>Imagem 2 (deixe vazio para manter a atual)</label>
+              <input type="file" @change="e => editandoAtividade.foto2 = e.target.files[0]" accept="image/*" class="form-input" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button @click="salvarEdicaoAtividade" class="btn-salvar">Salvar</button>
+            <button @click="modalEdicaoAtividade = false" class="btn-cancelar">Cancelar</button>
           </div>
         </div>
       </div>
@@ -653,11 +728,12 @@
 
 <script>
 import PainelShell from '@/components/PainelShell.vue'
+import CidadeSelect from '@/components/CidadeSelect.vue'
 
 const API = "http://localhost:8080"
 
 export default {
-  components: { PainelShell },
+  components: { PainelShell, CidadeSelect },
   data() {
     return {
       abaAtiva: 'pendentes',
@@ -666,27 +742,28 @@ export default {
         { key: 'atividades', label: 'Atividades' },
         { key: 'alunos', label: 'Alunos' },
         { key: 'professores', label: 'Professores' },
-        { key: 'escolas', label: 'Escolas' }
+        { key: 'escolas', label: 'Instituições' }
       ],
       atividade: { titulo: '', data: '', descricao: '', temLocalizacao: false, localizacao: '', foto: null, foto2: null, professorId: '' },
-      aluno: { nome: '', idade: '', uf: '', escolaId: '' },
-      professor: { email: '', cpf: '', senha: '', nome: '', idade: '', uf: '', escola: '', linkCurriculoLattes: '' },
-      editando: { id: null, email: '', nome: '', idade: '', uf: '', escola: '', linkCurriculoLattes: '' },
+      aluno: { nome: '', idade: '', cidadeId: null, escolaId: '' },
+      professor: { email: '', cpf: '', senha: '', nome: '', idade: '', cidadeId: null, escola: '', linkCurriculoLattes: '' },
+      editando: { id: null, email: '', nome: '', idade: '', cidadeId: null, escola: '', linkCurriculoLattes: '' },
       resetando: { id: null, nome: '', novaSenha: '' },
       modalEdicao: false,
       modalSenha: false,
       confirmModal: { show: false, titulo: '', mensagem: '', variante: 'warning', labelOk: 'Confirmar', _resolve: null },
       toast: { show: false, mensagem: '', variante: 'sucesso' },
-      ufs: ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'],
       escolas: [],
-      escola: { nome: '', tipo: '', cidade: '', uf: '', emailContato: '' },
-      editandoEscola: { id: null, nome: '', tipo: '', cidade: '', uf: '', emailContato: '' },
+      escola: { nome: '', tipo: '', cidadeId: null, emailContato: '', nivelEducacional: '', natureza: '', esferaAdministrativa: '' },
+      editandoEscola: { id: null, nome: '', tipo: '', cidadeId: null, emailContato: '', nivelEducacional: '', natureza: '', esferaAdministrativa: '' },
       modalEdicaoEscola: false,
       mostrarFormEscola: false,
       alunos: [],
       professores: [],
       pendentes: [],
       listaAtividades: [],
+      editandoAtividade: { id: null, titulo: '', data: '', descricao: '', localizacao: '', temLocalizacao: false, foto: null, foto2: null },
+      modalEdicaoAtividade: false,
       mostrarFormAtividade: false,
       mostrarFormAluno: false,
       sucessoAtividade: false,
@@ -777,6 +854,43 @@ export default {
       } catch (e) { this.mostrarToast('Erro ao apagar: ' + e.message, 'erro') }
     },
 
+    abrirEditarAtividade(a) {
+      this.editandoAtividade = {
+        id: a.id,
+        titulo: a.titulo || '',
+        data: a.data || '',
+        descricao: a.descricao || '',
+        localizacao: a.localizacao || '',
+        temLocalizacao: !!a.localizacao,
+        foto: null,
+        foto2: null
+      }
+      this.modalEdicaoAtividade = true
+    },
+
+    async salvarEdicaoAtividade() {
+      try {
+        const formData = new FormData()
+        formData.append('titulo', this.editandoAtividade.titulo)
+        formData.append('descricao', this.editandoAtividade.descricao)
+        formData.append('data', this.editandoAtividade.data)
+        if (this.editandoAtividade.temLocalizacao && this.editandoAtividade.localizacao)
+          formData.append('localizacao', this.editandoAtividade.localizacao)
+        if (this.editandoAtividade.foto) formData.append('foto', this.editandoAtividade.foto)
+        if (this.editandoAtividade.foto2) formData.append('foto2', this.editandoAtividade.foto2)
+
+        const response = await fetch(`${API}/atividades/${this.editandoAtividade.id}`, {
+          method: 'PUT',
+          headers: { 'Authorization': `Bearer ${this.token()}` },
+          body: formData
+        })
+        if (!response.ok) throw new Error(await response.text())
+        this.modalEdicaoAtividade = false
+        await this.carregarListaAtividades()
+        this.mostrarToast('Atividade atualizada!')
+      } catch (e) { this.mostrarToast('Erro ao atualizar: ' + e.message, 'erro') }
+    },
+
     async salvarAtividade() {
       try {
         const formData = new FormData()
@@ -826,13 +940,13 @@ export default {
           body: JSON.stringify({
             nome: this.aluno.nome,
             idade: parseInt(this.aluno.idade),
-            uf: this.aluno.uf,
+            cidadeId: this.aluno.cidadeId,
             escolaId: this.aluno.escolaId || null
           })
         })
         if (!response.ok) throw new Error(await response.text())
 
-        this.aluno = { nome: '', idade: '', uf: '', escolaId: '' }
+        this.aluno = { nome: '', idade: '', cidadeId: null, escolaId: '' }
         this.mostrarFormAluno = false
         await this.carregarAlunos()
         this.mostrarToast('Aluna cadastrada com sucesso!')
@@ -928,7 +1042,7 @@ export default {
         email: p.email,
         nome: p.nome,
         idade: p.idade,
-        uf: p.uf,
+        cidadeId: p.cidade?.id || null,
         escola: p.escola,
         linkCurriculoLattes: p.linkCurriculoLattes
       }
@@ -941,7 +1055,7 @@ export default {
           email: this.editando.email,
           nome: this.editando.nome,
           idade: parseInt(this.editando.idade),
-          uf: this.editando.uf,
+          cidadeId: this.editando.cidadeId,
           escola: this.editando.escola,
           linkCurriculoLattes: this.editando.linkCurriculoLattes
         }
@@ -1023,15 +1137,24 @@ export default {
           body: JSON.stringify(this.escola)
         })
         if (!response.ok) throw new Error(await response.text())
-        this.escola = { nome: '', tipo: '', cidade: '', uf: '', emailContato: '' }
+        this.escola = { nome: '', tipo: '', cidadeId: null, emailContato: '', nivelEducacional: '', natureza: '', esferaAdministrativa: '' }
         this.mostrarFormEscola = false
         await this.carregarEscolas()
-        this.mostrarToast('Escola cadastrada com sucesso!')
+        this.mostrarToast('Instituição cadastrada com sucesso!')
       } catch (e) { this.mostrarToast('Erro: ' + e.message, 'erro') }
     },
 
     abrirEditarEscola(e) {
-      this.editandoEscola = { ...e }
+      this.editandoEscola = {
+        id: e.id,
+        nome: e.nome,
+        tipo: e.tipo,
+        cidadeId: e.cidade?.id || null,
+        emailContato: e.emailContato,
+        nivelEducacional: e.nivelEducacional || '',
+        natureza: e.natureza || '',
+        esferaAdministrativa: e.esferaAdministrativa || ''
+      }
       this.modalEdicaoEscola = true
     },
 
@@ -1043,15 +1166,17 @@ export default {
           body: JSON.stringify({
             nome: this.editandoEscola.nome,
             tipo: this.editandoEscola.tipo,
-            cidade: this.editandoEscola.cidade,
-            uf: this.editandoEscola.uf,
-            emailContato: this.editandoEscola.emailContato
+            cidadeId: this.editandoEscola.cidadeId,
+            emailContato: this.editandoEscola.emailContato,
+            nivelEducacional: this.editandoEscola.nivelEducacional || null,
+            natureza: this.editandoEscola.natureza || null,
+            esferaAdministrativa: this.editandoEscola.esferaAdministrativa || null
           })
         })
         if (!response.ok) throw new Error(await response.text())
         this.modalEdicaoEscola = false
         await this.carregarEscolas()
-        this.mostrarToast('Escola atualizada!')
+        this.mostrarToast('Instituição atualizada!')
       } catch (e) { this.mostrarToast('Erro: ' + e.message, 'erro') }
     },
 
@@ -1232,6 +1357,29 @@ export default {
 
 .form-group.full { grid-column: 1 / -1; }
 
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.4rem 0;
+}
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--oya-stone);
+  cursor: pointer;
+}
+
+.radio-option input[type="radio"] {
+  accent-color: var(--oya-accent, #7c3aed);
+  width: 1rem;
+  height: 1rem;
+  cursor: pointer;
+}
+
 .form-group label {
   font-size: 0.78rem;
   font-weight: 500;
@@ -1385,6 +1533,21 @@ export default {
   font-size: 0.875rem;
 }
 
+.btn-editar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: rgba(26, 58, 42, 0.07);
+  color: var(--oya-forest);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-editar:hover { background: rgba(26, 58, 42, 0.15); }
+
 .btn-apagar {
   display: inline-flex;
   align-items: center;
@@ -1401,7 +1564,7 @@ export default {
 
 .btn-apagar:hover { background: rgba(217, 79, 30, 0.14); }
 
-.acoes { display: flex; gap: 0.4rem; align-items: center; }
+.acoes, .acoes-col { display: flex; gap: 0.4rem; align-items: center; }
 
 .btn-acao {
   display: inline-flex;
@@ -1495,20 +1658,35 @@ export default {
   display: flex;
   gap: 0.75rem;
   margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--oya-fog);
   justify-content: flex-end;
+  align-items: center;
+}
+.modal-footer .btn-salvar {
+  margin-top: 0 !important;
+  padding: 0.6rem 1.5rem !important;
+  font-size: 0.9rem;
+  border-radius: var(--radius-pill);
+  width: 140px;
+  height: 2.5rem;
+  flex: none;
 }
 
 .btn-cancelar {
-  padding: 0.8rem 1.25rem;
-  border: 0.5px solid var(--oya-fog);
+  padding: 0.6rem 1.5rem;
+  border: 1.5px solid var(--oya-fog);
   border-radius: var(--radius-pill);
   background: #fff;
   color: var(--oya-stone);
   font-weight: 500;
-  font-size: 0.875rem;
+  font-size: 0.9rem;
   cursor: pointer;
   transition: background 0.2s;
   font-family: var(--font-body);
+  width: 140px;
+  height: 2.5rem;
+  flex: none;
 }
 
 .btn-cancelar:hover { background: var(--oya-bg); }

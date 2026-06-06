@@ -15,13 +15,13 @@ const coordenadoras = [
   {
     nome: 'Graciella Watanabe',
     lattes: 'https://lattes.cnpq.br/',
-    regiao: 'Sudeste',
+    regiao: 'São Paulo',
     foto: graciellaFoto,
   },
   {
     nome: ' Inés Prieto Schmidt Sauerwein',
     lattes: 'https://lattes.cnpq.br/',
-    regiao: 'Sul',
+    regiao: 'Rio Grande do Sul',
     foto: inesFoto,
   },
   {

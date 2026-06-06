@@ -24,4 +24,7 @@ api.interceptors.response.use(
   }
 );
 
+// ── Cidades ──────────────────────────────────────────────────────────────────
+export const getCidades = (params = {}) => api.get('/api/cidades', { params });
+
 export default api;

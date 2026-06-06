@@ -83,7 +83,7 @@
           <span class="rodape-mo">MO</span>
           <div>
             <strong>Meninas Oyá</strong>
-            <span>Rede de apoio e protagonismo</span>
+            <span>Rede de Apoio e Empoderamento - RAE</span>
           </div>
         </div>
         <p class="rodape-copy">© 2025 Meninas Oyá · Todos os direitos reservados</p>

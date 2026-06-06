@@ -27,6 +27,14 @@
         </svg>
         <span class="nav-label">Meu Perfil</span>
       </button>
+      <!-- Meus Alunos -->
+      <button class="nav-item" :class="{ ativo: abaAtiva === 'alunos' }" @click="abaAtiva = 'alunos'; carregarMeusAlunos()">
+        <svg class="icon-aba" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
+        </svg>
+        <span class="nav-label">Meus Alunos</span>
+      </button>
     </template>
     <template #icon>
       <svg class="icon-header" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -129,6 +137,12 @@
                 <td class="ativ-titulo">{{ a.titulo }}</td>
                 <td class="ativ-data">{{ formatarData(a.data) }}</td>
                 <td class="ativ-acoes">
+                  <button class="btn-editar" @click="abrirEditarAtividade(a)" title="Editar atividade">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                  </button>
                   <button class="btn-apagar" @click="deletarAtividade(a.id)" title="Excluir atividade">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <polyline points="3 6 5 6 21 6"/>
@@ -274,9 +288,19 @@
               <label>Escola / Instituição</label>
               <input v-model="editandoPerfil.escola" type="text" class="form-input" placeholder="Nome da sua instituição" />
             </div>
-            <div class="form-group">
-              <label>Idade</label>
-              <input v-model.number="editandoPerfil.idade" type="number" class="form-input" min="18" max="100" />
+            <div class="form-group full">
+              <label>Período de Vigência</label>
+              <div class="periodo-wrap">
+                <div class="periodo-field">
+                  <span class="periodo-label">Início</span>
+                  <input v-model="editandoPerfil.periodoVigenciaInicio" type="date" class="form-input" />
+                </div>
+                <span class="periodo-sep">–</span>
+                <div class="periodo-field">
+                  <span class="periodo-label">Fim</span>
+                  <input v-model="editandoPerfil.periodoVigenciaFim" type="date" class="form-input" />
+                </div>
+              </div>
             </div>
             <div class="form-group full">
               <label>Link do Currículo Lattes</label>
@@ -312,7 +336,120 @@
       </div>
     </div>
 
+    <!-- ── MEUS ALUNOS ─────────────────────────────────────── -->
+    <div v-else-if="abaAtiva === 'alunos'">
+      <div class="secao-card">
+        <div class="secao-header">
+          <svg class="icon-secao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
+          </svg>
+          <h2 class="secao-titulo">Meus Alunos</h2>
+          <button @click="mostrarFormAluno = !mostrarFormAluno" class="btn-novo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            {{ mostrarFormAluno ? 'Cancelar' : 'Novo Aluno' }}
+          </button>
+        </div>
+
+        <div v-if="mostrarFormAluno" class="form-bloco">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nome do aluno</label>
+              <input v-model="novoAluno.nome" type="text" placeholder="Nome completo" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label>Instituição</label>
+              <select v-model="novoAluno.escolaId" class="form-input">
+                <option value="">Selecione a instituição</option>
+                <option v-for="e in listaEscolas" :key="e.id" :value="e.id">{{ e.nome }}</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Vínculo</label>
+              <div class="radio-group">
+                <label class="radio-option"><input type="radio" v-model="novoAluno.vinculo" value="BOLSISTA_ADC" /> Bolsista ADC</label>
+                <label class="radio-option"><input type="radio" v-model="novoAluno.vinculo" value="BOLSISTA_ICJ" /> Bolsista ICJ</label>
+                <label class="radio-option"><input type="radio" v-model="novoAluno.vinculo" value="BOLSISTA_IC" /> Bolsista IC</label>
+                <label class="radio-option"><input type="radio" v-model="novoAluno.vinculo" value="VOLUNTARIA" /> Voluntária</label>
+              </div>
+            </div>
+          </div>
+          <button @click="salvarAluno" class="btn-salvar" :disabled="!novoAluno.nome.trim()">
+            <svg class="icon-btn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Cadastrar Aluno
+          </button>
+          <div v-if="sucessoAluno" class="sucesso-msg">
+            <svg class="icon-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Aluno cadastrado com sucesso!
+          </div>
+        </div>
+
+        <div v-if="meusAlunos.length === 0 && !mostrarFormAluno" class="vazio-msg">Nenhum aluno cadastrado ainda.</div>
+        <table v-else-if="meusAlunos.length > 0" class="tabela">
+          <thead><tr><th>Nome</th><th>Vínculo</th><th>Instituição</th><th>Ações</th></tr></thead>
+          <tbody>
+            <tr v-for="a in meusAlunos" :key="a.id">
+              <td>{{ a.nome }}</td>
+              <td>{{ a.vinculo ? a.vinculo.replace('_', ' ') : '—' }}</td>
+              <td>{{ a.escola?.nome || '—' }}</td>
+              <td>
+                <button @click="deletarAluno(a.id)" class="btn-apagar" title="Remover">
+                  <svg class="icon-delete" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
   </PainelShell>
+
+  <!-- MODAL EDITAR ATIVIDADE -->
+  <div v-if="modalEdicaoAtividade" class="modal-overlay" @click.self="modalEdicaoAtividade = false">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Editar Atividade</h3>
+        <button @click="modalEdicaoAtividade = false" class="modal-fechar">&times;</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Título</label>
+          <input v-model="editandoAtividade.titulo" type="text" class="form-input" />
+        </div>
+        <div class="form-group">
+          <label>Data</label>
+          <input v-model="editandoAtividade.data" type="date" class="form-input" />
+        </div>
+        <div class="form-group full">
+          <label>Descrição</label>
+          <textarea v-model="editandoAtividade.descricao" class="form-textarea" rows="4"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" v-model="editandoAtividade.temLocalizacao" class="checkbox-input" />
+            Tem localização?
+          </label>
+          <input v-if="editandoAtividade.temLocalizacao" v-model="editandoAtividade.localizacao" type="text" placeholder="Ex: UFMA-CCET, Sala 10" class="form-input mt-sm" />
+        </div>
+        <div class="form-group full">
+          <label>Imagem 1 (deixe vazio para manter a atual)</label>
+          <input type="file" @change="e => editandoAtividade.foto = e.target.files[0]" accept="image/*" class="form-input" />
+        </div>
+        <div class="form-group full">
+          <label>Imagem 2 (deixe vazio para manter a atual)</label>
+          <input type="file" @change="e => editandoAtividade.foto2 = e.target.files[0]" accept="image/*" class="form-input" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button @click="salvarEdicaoAtividade" class="btn-salvar">Salvar</button>
+        <button @click="modalEdicaoAtividade = false" class="btn-cancelar">Cancelar</button>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script>
@@ -328,20 +465,23 @@ export default {
       professorId: null,
       perfilNome: '',
       perfilEmail: '',
-      perfilIdade: null,
+      perfilVigenciaInicio: '',
+      perfilVigenciaFim: '',
       perfilUf: '',
       perfilEscola: '',
       perfilLattes: '',
       perfilStatus: '',
 
       // editar perfil
-      editandoPerfil: { nome: '', email: '', senha: '', idade: null, uf: '', escola: '', linkCurriculoLattes: '' },
+      editandoPerfil: { nome: '', email: '', senha: '', periodoVigenciaInicio: '', periodoVigenciaFim: '', uf: '', escola: '', linkCurriculoLattes: '' },
       perfilSalvo: false,
       erroPerfilMsg: '',
 
       // atividades
       minhasAtividades: [],
       carregandoAtividades: false,
+      editandoAtividade: { id: null, titulo: '', data: '', descricao: '', localizacao: '', temLocalizacao: false, foto: null, foto2: null },
+      modalEdicaoAtividade: false,
 
       // form nova atividade
       titulo: '',
@@ -354,7 +494,14 @@ export default {
       publicado: false,
       erroMsg: '',
 
-      ufs: ['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO']
+      ufs: ['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO'],
+
+      // alunos
+      meusAlunos: [],
+      novoAluno: { nome: '', escolaId: '', vinculo: '' },
+      listaEscolas: [],
+      mostrarFormAluno: false,
+      sucessoAluno: false
     }
   },
 
@@ -395,7 +542,8 @@ export default {
           this.professorId = prof.id
           this.perfilNome = prof.nome
           this.perfilEmail = prof.email
-          this.perfilIdade = prof.idade
+          this.perfilVigenciaInicio = prof.periodoVigenciaInicio || ''
+          this.perfilVigenciaFim = prof.periodoVigenciaFim || ''
           this.perfilUf = prof.uf
           this.perfilEscola = prof.escola
           this.perfilLattes = prof.linkCurriculoLattes
@@ -427,11 +575,48 @@ export default {
         nome: this.perfilNome,
         email: this.perfilEmail,
         senha: '',
-        idade: this.perfilIdade,
+        periodoVigenciaInicio: this.perfilVigenciaInicio,
+        periodoVigenciaFim: this.perfilVigenciaFim,
         uf: this.perfilUf,
         escola: this.perfilEscola,
         linkCurriculoLattes: this.perfilLattes
       }
+    },
+
+    abrirEditarAtividade(a) {
+      this.editandoAtividade = {
+        id: a.id,
+        titulo: a.titulo || '',
+        data: a.data || '',
+        descricao: a.descricao || '',
+        localizacao: a.localizacao || '',
+        temLocalizacao: !!a.localizacao,
+        foto: null,
+        foto2: null
+      }
+      this.modalEdicaoAtividade = true
+    },
+
+    async salvarEdicaoAtividade() {
+      try {
+        const formData = new FormData()
+        formData.append('titulo', this.editandoAtividade.titulo)
+        formData.append('descricao', this.editandoAtividade.descricao)
+        formData.append('data', this.editandoAtividade.data)
+        if (this.editandoAtividade.temLocalizacao && this.editandoAtividade.localizacao)
+          formData.append('localizacao', this.editandoAtividade.localizacao)
+        if (this.editandoAtividade.foto) formData.append('foto', this.editandoAtividade.foto)
+        if (this.editandoAtividade.foto2) formData.append('foto2', this.editandoAtividade.foto2)
+
+        const res = await fetch(`http://localhost:8080/atividades/${this.editandoAtividade.id}`, {
+          method: 'PUT',
+          headers: { 'Authorization': `Bearer ${this.token()}` },
+          body: formData
+        })
+        if (!res.ok) throw new Error(await res.text())
+        this.modalEdicaoAtividade = false
+        await this.carregarMinhasAtividades()
+      } catch (e) { console.error('Erro ao editar atividade:', e) }
     },
 
     async deletarAtividade(id) {
@@ -514,7 +699,8 @@ export default {
         const prof = await res.json()
         this.perfilNome = prof.nome
         this.perfilEmail = prof.email
-        this.perfilIdade = prof.idade
+        this.perfilVigenciaInicio = prof.periodoVigenciaInicio || ''
+        this.perfilVigenciaFim = prof.periodoVigenciaFim || ''
         this.perfilUf = prof.uf
         this.perfilEscola = prof.escola
         this.perfilLattes = prof.linkCurriculoLattes
@@ -538,6 +724,54 @@ export default {
       localStorage.removeItem("usuario")
       localStorage.removeItem("token")
       this.$router.push("/admin")
+    },
+
+    async carregarMeusAlunos() {
+      try {
+        const [alunosRes, escolasRes] = await Promise.all([
+          fetch('http://localhost:8080/api/alunos', {
+            headers: { 'Authorization': `Bearer ${this.token()}` }
+          }),
+          fetch('http://localhost:8080/api/escolas/simples')
+        ])
+        if (alunosRes.ok) this.meusAlunos = await alunosRes.json()
+        if (escolasRes.ok) this.listaEscolas = await escolasRes.json()
+      } catch (e) { console.error('Erro ao carregar alunos:', e) }
+    },
+
+    async salvarAluno() {
+      if (!this.novoAluno.nome.trim()) return
+      try {
+        const res = await fetch('http://localhost:8080/api/alunos', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${this.token()}`
+          },
+          body: JSON.stringify({
+            nome: this.novoAluno.nome,
+            escolaId: this.novoAluno.escolaId || null,
+            vinculo: this.novoAluno.vinculo || null
+          })
+        })
+        if (!res.ok) throw new Error(await res.text())
+        this.novoAluno = { nome: '', escolaId: '', vinculo: '' }
+        this.mostrarFormAluno = false
+        this.sucessoAluno = true
+        setTimeout(() => { this.sucessoAluno = false }, 3000)
+        await this.carregarMeusAlunos()
+      } catch (e) { console.error('Erro ao salvar aluno:', e) }
+    },
+
+    async deletarAluno(id) {
+      if (!confirm('Deseja remover este aluno?')) return
+      try {
+        const res = await fetch(`http://localhost:8080/api/alunos/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${this.token()}` }
+        })
+        if (res.ok) this.meusAlunos = this.meusAlunos.filter(a => a.id !== id)
+      } catch (e) { console.error('Erro ao deletar aluno:', e) }
     }
   }
 }
@@ -697,7 +931,20 @@ export default {
 
 .ativ-titulo { font-weight: 500; }
 .ativ-data   { color: var(--oya-stone); white-space: nowrap; }
-.ativ-acoes  { width: 3rem; text-align: right; }
+.ativ-acoes  { width: 5rem; text-align: right; display: flex; gap: 0.25rem; justify-content: flex-end; }
+
+.btn-editar {
+  background: transparent;
+  border: none;
+  padding: 0.35rem;
+  cursor: pointer;
+  color: var(--oya-steel);
+  border-radius: var(--radius-md);
+  transition: color 0.15s, background 0.15s;
+  display: inline-flex;
+}
+.btn-editar svg { width: 1rem; height: 1rem; }
+.btn-editar:hover { color: var(--oya-forest); background: rgba(26,58,42,0.08); }
 
 .btn-apagar {
   background: transparent;
@@ -711,6 +958,76 @@ export default {
 }
 .btn-apagar svg { width: 1rem; height: 1rem; }
 .btn-apagar:hover { color: var(--oya-ember); background: rgba(217, 79, 30, 0.08); }
+
+/* Modal */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 999;
+}
+.modal-card {
+  background: #fff;
+  border-radius: var(--radius-lg, 1rem);
+  padding: 2rem;
+  width: min(90vw, 560px);
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+.modal-header h3 { font-family: var(--font-display); color: var(--oya-forest); margin: 0; }
+.modal-fechar {
+  background: none; border: none; font-size: 1.4rem; cursor: pointer;
+  color: var(--oya-steel); line-height: 1;
+}
+.modal-footer {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--oya-fog);
+}
+.modal-footer .btn-salvar {
+  margin-top: 0 !important;
+  padding: 0.6rem 1.5rem !important;
+  font-size: 0.9rem;
+  border-radius: var(--radius-pill);
+  width: 140px;
+  height: 2.5rem;
+  flex: none;
+}
+.btn-cancelar {
+  padding: 0.6rem 1.5rem;
+  border: 1.5px solid var(--oya-fog);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--oya-steel);
+  font-family: var(--font-body);
+  font-weight: 500;
+  width: 140px;
+  height: 2.5rem;
+  flex: none;
+  transition: background 0.2s;
+}
+.btn-cancelar:hover { background: var(--oya-sand); }
+.form-textarea {
+  width: 100%; padding: 0.6rem 0.85rem;
+  border: 1.5px solid var(--oya-fog);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 0.925rem;
+  resize: vertical;
+  color: var(--oya-forest);
+  background: var(--oya-sand, #faf8f5);
+}
 
 .loading-msg,
 .vazio-msg {
@@ -766,6 +1083,54 @@ export default {
 }
 
 .form-group.full { grid-column: 1 / -1; }
+
+.periodo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.periodo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1;
+  min-width: 130px;
+}
+
+.periodo-label {
+  font-size: 0.75rem;
+  color: var(--oya-steel);
+}
+
+.periodo-sep {
+  font-size: 1.1rem;
+  color: var(--oya-steel);
+  padding-top: 1.2rem;
+}
+
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--oya-stone);
+  cursor: pointer;
+}
+
+.radio-option input[type="radio"] {
+  accent-color: var(--oya-accent, #7c3aed);
+  width: 1rem;
+  height: 1rem;
+  cursor: pointer;
+}
 
 .form-group label {
   font-size: 0.78rem;

@@ -67,30 +67,33 @@
           :error="erros.cpf"
         />
 
-        <AppInput
-          v-model.number="form.idade"
-          label="Idade"
-          type="number"
-          placeholder="Ex: 30"
-          min="0"
-          max="150"
-          required
-          :error="erros.idade"
-        />
+        <div class="form-group">
+          <label class="form-label">Período de Vigência</label>
+          <div class="periodo-wrap">
+            <div class="periodo-field">
+              <span class="periodo-label">Início</span>
+              <input v-model="form.periodoVigenciaInicio" type="date" class="form-input-native" />
+            </div>
+            <span class="periodo-sep">–</span>
+            <div class="periodo-field">
+              <span class="periodo-label">Fim</span>
+              <input v-model="form.periodoVigenciaFim" type="date" class="form-input-native" />
+            </div>
+          </div>
+        </div>
 
-        <AppSelect
-          v-model="form.uf"
-          label="Estado (UF)"
-          placeholder="Selecione o estado"
-          :options="ufs"
-          required
-          :error="erros.uf"
+        <CidadeSelect
+          v-model="form.cidadeId"
+          label="Cidade"
+          placeholder="Digite o nome da sua cidade..."
+          input-id="cadastro-cidade"
           class="full"
         />
+        <p v-if="erros.cidadeId" class="erro-campo">{{ erros.cidadeId }}</p>
 
         <AppInput
           v-model="form.escola"
-          label="Escola onde leciona"
+          label="Instituição onde leciona"
           placeholder="Nome da instituição"
           required
           :error="erros.escola"
@@ -156,24 +159,19 @@
 
 <script>
 import AppInput from '@/components/AppInput.vue'
-import AppSelect from '@/components/AppSelect.vue'
 import AppButton from '@/components/AppButton.vue'
+import CidadeSelect from '@/components/CidadeSelect.vue'
 import api from '@/service/api'
 
-const UFS = [
-  'AC','AL','AP','AM','BA','CE','DF','ES','GO','MA',
-  'MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN',
-  'RS','RO','RR','SC','SP','SE','TO'
-].map(s => ({ value: s, label: s }))
-
 const FORM_VAZIO = () => ({
-  nome: '', email: '', cpf: '', idade: null,
-  uf: '', escola: '', linkCurriculoLattes: '', senha: ''
+  nome: '', email: '', cpf: '',
+  periodoVigenciaInicio: '', periodoVigenciaFim: '',
+  cidadeId: null, escola: '', linkCurriculoLattes: '', senha: ''
 })
 
 export default {
   name: 'CadastroProfessor',
-  components: { AppInput, AppSelect, AppButton },
+  components: { AppInput, AppButton, CidadeSelect },
 
   watch: {
     'form.cpf'(val) {
@@ -193,8 +191,7 @@ export default {
       erroGeral: '',
       sucesso: false,
       enviando: false,
-      mostrarSenha: false,
-      ufs: UFS
+      mostrarSenha: false
     }
   },
 
@@ -205,7 +202,7 @@ export default {
       if (!this.form.nome.trim())       e.nome  = 'Nome obrigatório'
       if (!this.form.email.trim())      e.email = 'Email obrigatório'
       if (this.form.cpf.replace(/\D/g, '').length !== 11) e.cpf = 'CPF inválido'
-      if (!this.form.uf)                e.uf    = 'Selecione um estado'
+      if (!this.form.cidadeId)          e.cidadeId = 'Selecione uma cidade'
       if (!this.form.escola.trim())     e.escola = 'Escola obrigatória'
       if (this.form.senha.length < 8)   e.senha = 'Mínimo de 8 caracteres'
       this.erros = e
@@ -220,8 +217,7 @@ export default {
       try {
         await api.post('/api/professores/cadastro', {
           ...this.form,
-          cpf: this.form.cpf.replace(/\D/g, ''),
-          uf: this.form.uf.toUpperCase()
+          cpf: this.form.cpf.replace(/\D/g, '')
         })
         this.sucesso = true
         this.form = FORM_VAZIO()
@@ -289,6 +285,83 @@ export default {
 .card-subtitulo {
   font-size: 0.875rem;
   color: var(--oya-steel);
+}
+
+/* Período de vigência e vínculo */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  grid-column: 1 / -1;
+}
+
+.form-label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--oya-stone);
+}
+
+.periodo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.periodo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1;
+  min-width: 130px;
+}
+
+.periodo-label {
+  font-size: 0.75rem;
+  color: var(--oya-steel);
+}
+
+.form-input-native {
+  border: 1px solid var(--oya-fog);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.9rem;
+  color: var(--oya-forest);
+  background: #fff;
+  width: 100%;
+}
+
+.form-input-native:focus {
+  outline: none;
+  border-color: var(--oya-accent, #7c3aed);
+}
+
+.periodo-sep {
+  font-size: 1.1rem;
+  color: var(--oya-steel);
+  padding-top: 1.2rem;
+}
+
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--oya-stone);
+  cursor: pointer;
+}
+
+.radio-option input[type="radio"] {
+  accent-color: var(--oya-accent, #7c3aed);
+  width: 1rem;
+  height: 1rem;
+  cursor: pointer;
 }
 
 /* Feedback */

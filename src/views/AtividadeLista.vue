@@ -5,6 +5,19 @@
       <p class="atividades-subtitulo">Confira nossas atividades mais recentes</p>
     </div>
 
+    <!-- FILTROS -->
+    <div class="filtros-bar">
+      <select v-model="filtroUf" @change="onUfChange" class="filtro-select">
+        <option value="">Todos os estados</option>
+        <option v-for="uf in ufs" :key="uf" :value="uf">{{ uf }}</option>
+      </select>
+      <select v-model="filtroCidadeId" @change="carregarAtividades" class="filtro-select" :disabled="!filtroCidades.length">
+        <option value="">Todas as cidades</option>
+        <option v-for="c in filtroCidades" :key="c.id" :value="c.id">{{ c.nome }}</option>
+      </select>
+      <button v-if="filtroUf || filtroCidadeId" @click="limparFiltros" class="filtro-limpar">Limpar filtros ×</button>
+    </div>
+
     <div v-if="carregando" class="loading">Carregando...</div>
 
     <div v-else-if="atividades.length > 0" class="lista-atividades">
@@ -53,7 +66,11 @@ export default {
     return {
       atividades: [],
       carregando: true,
-      isLogado: false
+      isLogado: false,
+      filtroUf: '',
+      filtroCidadeId: '',
+      filtroCidades: [],
+      ufs: ['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO']
     }
   },
 
@@ -64,8 +81,13 @@ export default {
 
   methods: {
     async carregarAtividades() {
+      this.carregando = true
       try {
-        const response = await fetch("http://localhost:8080/atividades")
+        const params = new URLSearchParams()
+        if (this.filtroUf) params.set('uf', this.filtroUf)
+        if (this.filtroCidadeId) params.set('cidadeId', this.filtroCidadeId)
+        const url = `http://localhost:8080/atividades${params.toString() ? '?' + params.toString() : ''}`
+        const response = await fetch(url)
         if (!response.ok) throw new Error("Erro ao buscar atividades")
         const dados = await response.json()
         this.atividades = dados.sort((a, b) => new Date(b.data || 0) - new Date(a.data || 0))
@@ -74,6 +96,28 @@ export default {
       } finally {
         this.carregando = false
       }
+    },
+
+    async onUfChange() {
+      this.filtroCidadeId = ''
+      this.filtroCidades = []
+      if (this.filtroUf) {
+        try {
+          const res = await fetch(`http://localhost:8080/api/cidades?uf=${this.filtroUf}&size=500`)
+          if (res.ok) {
+            const data = await res.json()
+            this.filtroCidades = Array.isArray(data) ? data : (data.content || [])
+          }
+        } catch (e) { console.error('Erro ao carregar cidades:', e) }
+      }
+      this.carregarAtividades()
+    },
+
+    limparFiltros() {
+      this.filtroUf = ''
+      this.filtroCidadeId = ''
+      this.filtroCidades = []
+      this.carregarAtividades()
     },
 
     formatarData(data) {
@@ -138,6 +182,41 @@ export default {
   font-size: 1rem;
   color: var(--oya-steel);
 }
+
+.filtros-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.filtro-select {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--oya-fog, #d1d5db);
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--oya-forest);
+  background: #fff;
+  min-width: 160px;
+  cursor: pointer;
+}
+
+.filtro-select:focus { outline: none; border-color: var(--oya-ember); }
+.filtro-select:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.filtro-limpar {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--oya-fog, #d1d5db);
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--oya-steel);
+  background: #fff;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.filtro-limpar:hover { background: var(--oya-fog, #f3f4f6); }
 
 .lista-atividades {
   display: flex;

@@ -5,7 +5,7 @@
     <section class="hero">
       <div class="hero-inner">
         <div class="hero-texto">
-          <span class="hero-tag">Rede de apoio e protagonismo</span>
+          <span class="hero-tag">Rede de Apoio e Empoderamento - RAE</span>
           <h1 class="hero-titulo">
             Inspire,<br />
             <em>Empodere</em><br />
@@ -179,6 +179,28 @@
       </div>
     </section>
 
+    <!-- INSTITUIÇÕES PARTICIPANTES -->
+    <section class="instituicoes" id="instituicoes">
+      <div class="instituicoes-inner">
+        <h2 class="instituicoes-titulo">Instituições Participantes</h2>
+        <p class="instituicoes-sub">Escolas, universidades e institutos que integram o projeto</p>
+        <div v-if="carregandoInstituicoes" class="inst-loading">Carregando...</div>
+        <div v-else-if="instituicoes.length === 0" class="inst-vazio">Nenhuma instituição cadastrada ainda.</div>
+        <div v-else class="inst-grid">
+          <div v-for="inst in instituicoes" :key="inst.id" class="inst-card">
+            <div class="inst-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="28" height="28">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+              </svg>
+            </div>
+            <p class="inst-nome">{{ inst.nome }}</p>
+            <span class="inst-tipo">{{ tipoLabel(inst.tipo) }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- RODAPÉ -->
     <footer class="rodape">
       <div class="rodape-inner">
@@ -186,7 +208,7 @@
           <img src="@/assets/logo-oia.png" alt="Meninas Oyá" class="rodape-logo" />
           <div>
             <strong>Meninas Oyá</strong>
-            <span>Rede de apoio e protagonismo</span>
+            <span>Rede de Apoio e Empoderamento - RAE</span>
           </div>
         </div>
         <div class="rodape-info">
@@ -198,7 +220,29 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
             contato@meninasoya.ufma.br
           </span>
+          <!-- TODO: substituir # pelo link real do Instagram -->
+          <a href="#" target="_blank" rel="noopener" class="rodape-instagram" aria-label="Instagram Meninas Oyá">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+            @meninasoya
+          </a>
         </div>
+
+        <!-- Logos das realizadoras e financiadoras -->
+        <div class="rodape-logos">
+          <!-- TODO: adicionar logos das instituições realizadoras (ex: UFMA, IFMA) -->
+          <!-- Exemplo: <img src="" alt="Nome da Instituição" class="rodape-logo-inst" /> -->
+
+          <!-- Logo CNPq -->
+          <img
+            src="https://portalpadrao.ufma.br/ineof/imagens/logo-cnpq.png"
+            alt="CNPq"
+            class="rodape-logo-inst"
+          />
+
+          <!-- TODO: substituir src pela URL correta do logo MCTI -->
+          <!-- <img src="" alt="MCTI - Ministério da Ciência, Tecnologia e Inovação" class="rodape-logo-inst" /> -->
+        </div>
+
         <p class="rodape-copy">© 2025 Meninas Oyá · Todos os direitos reservados</p>
       </div>
     </footer>
@@ -211,6 +255,8 @@ export default {
     return {
       atividades: [],
       indiceAtual: 0,
+      instituicoes: [],
+      carregandoInstituicoes: false,
       estadosAbertos: {
         maranhao: false,
         bahia: false,
@@ -220,8 +266,8 @@ export default {
       estados: [
         { chave: 'maranhao', nome: 'Maranhão', universidades: 'UFMA / IFMA', coordenadora: 'Coord. Regina Célia de Sousa' },
         { chave: 'bahia', nome: 'Bahia', universidades: 'IFBA / UFBA', coordenadora: 'Coord. Isabelle Priscila Carneiro de Lima' },
-        { chave: 'sul', nome: 'Sul', universidades: 'UFSM / UFRGS', coordenadora: 'Coord. Inés Prieto Schmidt Sauerwein' },
-        { chave: 'sudeste', nome: 'Sudeste', universidades: 'UFABC / UNILINS', coordenadora: 'Coord. Graciella Watanabe' }
+        { chave: 'sul', nome: 'Rio Grande do Sul', universidades: 'UFSM / UFRGS', coordenadora: 'Coord. Inés Prieto Schmidt Sauerwein' },
+        { chave: 'sudeste', nome: 'São Paulo', universidades: 'UFABC / UNILINS', coordenadora: 'Coord. Graciella Watanabe' }
       ]
     };
   },
@@ -240,6 +286,7 @@ export default {
 
   mounted() {
     this.carregarAtividades();
+    this.carregarInstituicoes();
   },
 
   methods: {
@@ -250,6 +297,25 @@ export default {
           this.atividades = dados.sort((a, b) => new Date(b.data) - new Date(a.data));
         })
         .catch(err => console.error("Erro ao buscar atividades:", err));
+    },
+
+    carregarInstituicoes() {
+      this.carregandoInstituicoes = true;
+      fetch("http://localhost:8080/api/escolas/simples")
+        .then(res => res.json())
+        .then(dados => { this.instituicoes = Array.isArray(dados) ? dados : []; })
+        .catch(err => console.error("Erro ao buscar instituições:", err))
+        .finally(() => { this.carregandoInstituicoes = false; });
+    },
+
+    tipoLabel(tipo) {
+      const map = {
+        ESCOLA_PUBLICA: 'Escola Pública',
+        ESCOLA_PRIVADA: 'Escola Privada',
+        UNIVERSIDADE: 'Universidade',
+        INSTITUTO: 'Instituto Federal'
+      };
+      return map[tipo] || tipo || '';
     },
 
     abrirAtividade(atividade) {
@@ -1556,4 +1622,46 @@ export default {
   .rodape { padding: 2.5rem 1.5rem; }
   .rodape-inner { flex-direction: column; text-align: center; }
 }
+
+.rodape-instagram {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: var(--oya-steel);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.rodape-instagram:hover { color: var(--oya-ember); }
+
+.rodape-logos {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.rodape-logo-inst {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+  filter: grayscale(0.3);
+  opacity: 0.85;
+  transition: opacity 0.2s;
+}
+
+.rodape-logo-inst:hover { opacity: 1; filter: none; }
+
+.instituicoes { background: #fff; padding: 5rem 4rem; border-top: 0.5px solid var(--oya-fog); }
+.instituicoes-inner { max-width: 1200px; margin: 0 auto; }
+.instituicoes-titulo { font-family: var(--font-display); font-size: 2rem; color: var(--oya-forest); margin-bottom: 0.5rem; }
+.instituicoes-sub { font-size: 1rem; color: var(--oya-steel); margin-bottom: 2.5rem; }
+.inst-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.25rem; }
+.inst-card { border: 0.5px solid var(--oya-fog); border-radius: var(--radius-md, 0.75rem); padding: 1.5rem 1.25rem; text-align: center; background: var(--oya-sand, #faf8f5); transition: box-shadow 0.2s; }
+.inst-card:hover { box-shadow: 0 4px 18px rgba(26,58,42,0.1); }
+.inst-icon { color: var(--oya-ember); margin-bottom: 0.75rem; }
+.inst-nome { font-weight: 600; font-size: 0.95rem; color: var(--oya-forest); margin-bottom: 0.35rem; }
+.inst-tipo { font-size: 0.78rem; color: var(--oya-steel); }
+.inst-loading, .inst-vazio { color: var(--oya-steel); font-size: 0.95rem; padding: 1rem 0; }
 </style>
