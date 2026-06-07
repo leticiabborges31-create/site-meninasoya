@@ -121,7 +121,10 @@ export default {
         this.usuario.username = payload.sub || ''
         const auth = String(payload.authorities || payload.scope || '')
         this.usuario.isAdmin = auth.includes('ADMIN')
-      } catch {}
+      } catch {
+        this.usuario.username = ''
+        this.usuario.isAdmin = false
+      }
     },
     fecharDropdown(e) {
       if (this.$refs.perfilRef && !this.$refs.perfilRef.contains(e.target)) {

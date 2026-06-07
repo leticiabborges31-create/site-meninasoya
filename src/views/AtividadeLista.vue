@@ -41,6 +41,10 @@
       </div>
     </div>
 
+    <div v-else-if="erroCarregamento" class="vazio">
+      <p>{{ erroCarregamento }}</p>
+    </div>
+
     <div v-else class="vazio">
       <p>Nenhuma atividade encontrada.</p>
     </div>
@@ -53,7 +57,8 @@ export default {
     return {
       atividades: [],
       carregando: true,
-      isLogado: false
+      isLogado: false,
+      erroCarregamento: ''
     }
   },
 
@@ -69,8 +74,9 @@ export default {
         if (!response.ok) throw new Error("Erro ao buscar atividades")
         const dados = await response.json()
         this.atividades = dados.sort((a, b) => new Date(b.data || 0) - new Date(a.data || 0))
-      } catch (error) {
-        console.error("Erro ao carregar atividades:", error)
+        this.erroCarregamento = ''
+      } catch {
+        this.erroCarregamento = 'Não foi possível carregar as atividades. Tente novamente mais tarde.'
       } finally {
         this.carregando = false
       }

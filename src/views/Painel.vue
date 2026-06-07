@@ -404,8 +404,9 @@ export default {
         if (ativRes.ok) {
           this.minhasAtividades = await ativRes.json()
         }
-      } catch (e) {
-        console.error("Erro ao carregar dashboard:", e)
+      } catch {
+        this.erroMsg = 'Erro ao carregar dashboard. Tente novamente.'
+        setTimeout(() => { this.erroMsg = '' }, 5000)
       }
     },
 
@@ -415,7 +416,11 @@ export default {
         const res = await fetch("http://localhost:8080/atividades/minhas", {
           headers: { "Authorization": `Bearer ${this.token()}` }
         })
-        if (res.ok) this.minhasAtividades = await res.json()
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        this.minhasAtividades = await res.json()
+      } catch (e) {
+        this.erroMsg = 'Erro ao carregar atividades: ' + e.message
+        setTimeout(() => { this.erroMsg = '' }, 5000)
       } finally {
         this.carregandoAtividades = false
       }
@@ -441,11 +446,11 @@ export default {
           method: "DELETE",
           headers: { "Authorization": `Bearer ${this.token()}` }
         })
-        if (res.ok) {
-          this.minhasAtividades = this.minhasAtividades.filter(a => a.id !== id)
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        this.minhasAtividades = this.minhasAtividades.filter(a => a.id !== id)
       } catch (e) {
-        console.error("Erro ao deletar:", e)
+        this.erroMsg = 'Erro ao excluir atividade: ' + e.message
+        setTimeout(() => { this.erroMsg = '' }, 5000)
       }
     },
 

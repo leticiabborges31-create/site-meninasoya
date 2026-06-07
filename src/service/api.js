@@ -19,6 +19,9 @@ api.interceptors.response.use(
       localStorage.removeItem("token");
       localStorage.removeItem("logado");
       localStorage.removeItem("usuario");
+      if (window.location.pathname !== "/admin") {
+        window.location.href = "/admin";
+      }
     }
     return Promise.reject(error);
   }

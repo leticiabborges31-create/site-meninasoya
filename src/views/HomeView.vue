@@ -245,11 +245,16 @@ export default {
   methods: {
     carregarAtividades() {
       fetch("http://localhost:8080/atividades")
-        .then(res => res.json())
+        .then(res => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`)
+          return res.json()
+        })
         .then(dados => {
           this.atividades = dados.sort((a, b) => new Date(b.data) - new Date(a.data));
         })
-        .catch(err => console.error("Erro ao buscar atividades:", err));
+        .catch(() => {
+          this.atividades = [];
+        });
     },
 
     abrirAtividade(atividade) {

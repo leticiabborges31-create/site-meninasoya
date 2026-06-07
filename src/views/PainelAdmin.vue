@@ -775,10 +775,10 @@ export default {
         const response = await fetch(`${API}/atividades`, {
           headers: { "Authorization": `Bearer ${this.token()}` }
         })
-        if (!response.ok) return
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
         const dados = await response.json()
         this.listaAtividades = dados.sort((a, b) => new Date(b.data || 0) - new Date(a.data || 0))
-      } catch (e) { console.error(e) }
+      } catch (e) { this.mostrarToast('Erro ao carregar atividades: ' + e.message, 'erro') }
     },
 
     formatarData(data) {
@@ -845,9 +845,9 @@ export default {
         const response = await fetch(`${API}/api/alunos`, {
           headers: { "Authorization": `Bearer ${this.token()}` }
         })
-        if (!response.ok) return
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
         this.alunos = await response.json()
-      } catch (e) { console.error(e) }
+      } catch (e) { this.mostrarToast('Erro ao carregar alunos: ' + e.message, 'erro') }
     },
 
     async salvarAluno() {
@@ -887,10 +887,11 @@ export default {
       })
       if (!ok) return
       try {
-        await fetch(`${API}/api/alunos/${id}`, {
+        const response = await fetch(`${API}/api/alunos/${id}`, {
           method: "DELETE",
           headers: { "Authorization": `Bearer ${this.token()}` }
         })
+        if (!response.ok) throw new Error(await response.text())
         this.alunos = this.alunos.filter(a => a.id !== id)
         this.mostrarToast('Aluno removido com sucesso.')
       } catch (e) {
@@ -904,9 +905,9 @@ export default {
         const response = await fetch(`${API}/api/professores/pendentes`, {
           headers: { "Authorization": `Bearer ${this.token()}` }
         })
-        if (!response.ok) return
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
         this.pendentes = await response.json()
-      } catch (e) { console.error(e) }
+      } catch (e) { this.mostrarToast('Erro ao carregar pendentes: ' + e.message, 'erro') }
     },
 
     async aprovarProfessor(id) {
@@ -954,9 +955,9 @@ export default {
         const response = await fetch(`${API}/api/professores`, {
           headers: { "Authorization": `Bearer ${this.token()}` }
         })
-        if (!response.ok) return
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
         this.professores = await response.json()
-      } catch (e) { console.error(e) }
+      } catch (e) { this.mostrarToast('Erro ao carregar professores: ' + e.message, 'erro') }
     },
 
     abrirEditar(p) {
@@ -993,7 +994,7 @@ export default {
         if (!response.ok) throw new Error(await response.text())
         this.modalEdicao = false
         await this.carregarProfessores()
-      } catch (e) { alert('Erro ao salvar: ' + e.message) }
+      } catch (e) { this.mostrarToast('Erro ao salvar: ' + e.message, 'erro') }
     },
 
     abrirResetSenha(p) {
@@ -1030,10 +1031,11 @@ export default {
       })
       if (!ok) return
       try {
-        await fetch(`${API}/api/professores/${id}`, {
+        const response = await fetch(`${API}/api/professores/${id}`, {
           method: "DELETE",
           headers: { "Authorization": `Bearer ${this.token()}` }
         })
+        if (!response.ok) throw new Error(await response.text())
         this.professores = this.professores.filter(p => p.id !== id)
         this.mostrarToast('Professor removido.')
       } catch (e) {
@@ -1047,9 +1049,9 @@ export default {
         const response = await fetch(`${API}/api/instituicoes`, {
           headers: { "Authorization": `Bearer ${this.token()}` }
         })
-        if (!response.ok) return
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
         this.instituicoes = await response.json()
-      } catch (e) { console.error(e) }
+      } catch (e) { this.mostrarToast('Erro ao carregar instituições: ' + e.message, 'erro') }
     },
 
     async salvarInstituicao() {
