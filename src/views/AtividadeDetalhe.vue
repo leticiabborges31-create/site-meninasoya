@@ -50,6 +50,12 @@
       </article>
     </div>
 
+    <!-- Erro de carregamento -->
+    <div v-else-if="erroCarregamento" class="detalhe-vazio">
+      <p>{{ erroCarregamento }}</p>
+      <button class="btn-voltar" @click="$router.push('/atividades')">← Voltar para atividades</button>
+    </div>
+
     <!-- Não encontrado -->
     <div v-else class="detalhe-vazio">
       <p>Atividade não encontrada.</p>
@@ -65,7 +71,8 @@ export default {
       atividade: null,
       carregando: true,
       temFoto: true,
-      temFoto2: true
+      temFoto2: true,
+      erroCarregamento: ''
     }
   },
 
@@ -80,9 +87,10 @@ export default {
         const response = await fetch(`http://localhost:8080/atividades/${id}`)
         if (!response.ok) throw new Error("Não encontrada")
         this.atividade = await response.json()
-      } catch (error) {
-        console.error("Erro ao carregar atividade:", error)
+        this.erroCarregamento = ''
+      } catch {
         this.atividade = null
+        this.erroCarregamento = 'Não foi possível carregar a atividade. Tente novamente mais tarde.'
       } finally {
         this.carregando = false
       }
