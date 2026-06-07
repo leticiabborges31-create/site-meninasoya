@@ -675,8 +675,10 @@
 
 <script>
 import PainelShell from '@/components/PainelShell.vue'
+import { API_BASE_URL } from '@/service/api'
+import { isTokenValid, clearAuth } from '@/service/auth'
 
-const API = "http://localhost:8080"
+const API = API_BASE_URL
 
 export default {
   components: { PainelShell },
@@ -720,7 +722,8 @@ export default {
   },
 
   mounted() {
-    if (localStorage.getItem("logado") !== "true") {
+    if (!isTokenValid()) {
+      clearAuth()
       this.$router.push("/admin")
       return
     }
@@ -1127,9 +1130,7 @@ export default {
     },
 
     logout() {
-      localStorage.removeItem("logado")
-      localStorage.removeItem("token")
-      localStorage.removeItem("usuario")
+      clearAuth()
       this.$router.push("/admin")
     }
   }

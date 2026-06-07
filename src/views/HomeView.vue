@@ -206,6 +206,8 @@
 </template>
 
 <script>
+import { API_BASE_URL } from '@/service/api'
+
 export default {
   data() {
     return {
@@ -244,7 +246,7 @@ export default {
 
   methods: {
     carregarAtividades() {
-      fetch("http://localhost:8080/atividades")
+      fetch(`${API_BASE_URL}/atividades`)
         .then(res => res.json())
         .then(dados => {
           this.atividades = dados.sort((a, b) => new Date(b.data) - new Date(a.data));

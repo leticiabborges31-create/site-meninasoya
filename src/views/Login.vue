@@ -51,6 +51,9 @@
 </template>
 
 <script>
+import { API_BASE_URL } from '@/service/api'
+import { decodeJwtPayload } from '@/service/auth'
+
 export default {
   data() {
     return {
@@ -64,7 +67,7 @@ export default {
     async login() {
       this.erro = ''
       try {
-        const response = await fetch("http://localhost:8080/auth", {
+        const response = await fetch(`${API_BASE_URL}/auth`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -89,8 +92,7 @@ export default {
         localStorage.setItem("logado", "true")
         localStorage.setItem("usuario", JSON.stringify({ username: this.loginUsername }))
 
-        // Decodifica o JWT para descobrir a role
-        const payload = JSON.parse(atob(token.split('.')[1]))
+        const payload = decodeJwtPayload(token) || {}
         const authorities = payload.authorities || ''
         if (authorities.includes('ADMIN')) {
           this.$router.push('/painel-admin')

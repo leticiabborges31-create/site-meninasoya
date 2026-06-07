@@ -91,6 +91,8 @@
 </template>
 
 <script>
+import { decodeJwtPayload, getAuthorities } from '@/service/auth'
+
 export default {
   name: 'PainelShell',
   props: {
@@ -116,12 +118,10 @@ export default {
     carregarUsuario() {
       const token = localStorage.getItem('token')
       if (!token) return
-      try {
-        const payload = JSON.parse(atob(token.split('.')[1]))
-        this.usuario.username = payload.sub || ''
-        const auth = String(payload.authorities || payload.scope || '')
-        this.usuario.isAdmin = auth.includes('ADMIN')
-      } catch {}
+      const payload = decodeJwtPayload(token)
+      if (!payload) return
+      this.usuario.username = payload.sub || ''
+      this.usuario.isAdmin = getAuthorities().includes('ADMIN')
     },
     fecharDropdown(e) {
       if (this.$refs.perfilRef && !this.$refs.perfilRef.contains(e.target)) {

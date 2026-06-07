@@ -23,6 +23,8 @@
 </template>
 
 <script>
+import { isTokenValid, getAuthorities } from '@/service/auth'
+
 export default {
   data() {
     return {
@@ -56,16 +58,9 @@ export default {
 
   methods: {
     atualizarAuth() {
-      this.logado = localStorage.getItem('logado') === 'true'
+      this.logado = isTokenValid()
       if (!this.logado) { this.isAdmin = false; return }
-      try {
-        const token = localStorage.getItem('token')
-        const payload = JSON.parse(atob(token.split('.')[1]))
-        const authorities = payload.authorities || payload.scope || ''
-        this.isAdmin = String(authorities).includes('ADMIN')
-      } catch {
-        this.isAdmin = false
-      }
+      this.isAdmin = getAuthorities().includes('ADMIN')
     },
 
     navegarPara(id) {
