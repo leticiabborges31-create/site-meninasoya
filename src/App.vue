@@ -23,6 +23,8 @@
 </template>
 
 <script>
+import { getToken, isLogado } from '@/utils/auth'
+
 export default {
   data() {
     return {
@@ -56,10 +58,10 @@ export default {
 
   methods: {
     atualizarAuth() {
-      this.logado = localStorage.getItem('logado') === 'true'
+      this.logado = isLogado()
       if (!this.logado) { this.isAdmin = false; return }
       try {
-        const token = localStorage.getItem('token')
+        const token = getToken()
         const payload = JSON.parse(atob(token.split('.')[1]))
         const authorities = payload.authorities || payload.scope || ''
         this.isAdmin = String(authorities).includes('ADMIN')

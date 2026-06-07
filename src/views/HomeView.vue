@@ -206,6 +206,9 @@
 </template>
 
 <script>
+import { truncarTexto } from '@/utils/formatters'
+import { API_BASE_URL } from '@/utils/constants'
+
 export default {
   data() {
     return {
@@ -244,7 +247,7 @@ export default {
 
   methods: {
     carregarAtividades() {
-      fetch("http://localhost:8080/atividades")
+      fetch(`${API_BASE_URL}/atividades`)
         .then(res => res.json())
         .then(dados => {
           this.atividades = dados.sort((a, b) => new Date(b.data) - new Date(a.data));
@@ -257,9 +260,7 @@ export default {
     },
 
     truncar(texto) {
-      if (!texto) return ''
-      const limpo = texto.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()
-      return limpo.length > 120 ? limpo.slice(0, 120) + '...' : limpo
+      return truncarTexto(texto, 120)
     },
 
     avancar() {

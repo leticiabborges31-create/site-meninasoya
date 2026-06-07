@@ -20,7 +20,7 @@
         <!-- IMAGEM -->
         <div class="card-imagem" v-if="atividade.id">
           <img
-            :src="`http://localhost:8080/atividades/${atividade.id}/foto`"
+            :src="`${apiBaseUrl}/atividades/${atividade.id}/foto`"
             :alt="atividade.titulo"
             @error="e => e.target.style.display='none'"
           />
@@ -50,24 +50,31 @@
 </template>
 
 <script>
+import { formatarData } from '@/utils/formatters'
+import { getToken, isLogado } from '@/utils/auth'
+import { API_BASE_URL } from '@/utils/constants'
+
 export default {
   data() {
     return {
       atividades: [],
       carregando: true,
-      isLogado: false
+      isLogado: false,
+      apiBaseUrl: API_BASE_URL
     }
   },
 
   mounted() {
-    this.isLogado = localStorage.getItem("logado") === "true"
+    this.isLogado = isLogado()
     this.carregarAtividades()
   },
 
   methods: {
+    formatarData,
+
     async carregarAtividades() {
       try {
-        const response = await fetch("http://localhost:8080/atividades")
+        const response = await fetch(`${API_BASE_URL}/atividades`)
         if (!response.ok) throw new Error("Erro ao buscar atividades")
         const dados = await response.json()
         this.atividades = dados.sort((a, b) => new Date(b.data || 0) - new Date(a.data || 0))
@@ -78,12 +85,6 @@ export default {
       }
     },
 
-    formatarData(data) {
-      if (!data) return ''
-      const [ano, mes, dia] = data.split('-')
-      return `${dia}/${mes}/${ano}`
-    },
-
     editar(atividade) {
       localStorage.setItem("atividade_editando", JSON.stringify(atividade))
       this.$router.push("/painel")
@@ -92,8 +93,8 @@ export default {
     async apagar(id) {
       if (!confirm("Tem certeza que deseja apagar esta atividade?")) return
       try {
-        const token = localStorage.getItem("token")
-        const response = await fetch(`http://localhost:8080/atividades/${id}`, {
+        const token = getToken()
+        const response = await fetch(`${API_BASE_URL}/atividades/${id}`, {
           method: "DELETE",
           headers: {
             "Authorization": `Bearer ${token}`

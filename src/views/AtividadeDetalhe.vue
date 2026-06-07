@@ -14,7 +14,7 @@
       <!-- Foto principal -->
       <div class="detalhe-hero" v-if="temFoto">
         <img
-          :src="`http://localhost:8080/atividades/${atividade.id}/foto`"
+          :src="`${apiBaseUrl}/atividades/${atividade.id}/foto`"
           :alt="atividade.titulo"
           class="detalhe-foto"
           @error="temFoto = false"
@@ -34,7 +34,7 @@
         <!-- Segunda foto -->
         <div class="detalhe-foto2-bloco" v-if="temFoto2">
           <img
-            :src="`http://localhost:8080/atividades/${atividade.id}/foto2`"
+            :src="`${apiBaseUrl}/atividades/${atividade.id}/foto2`"
             :alt="atividade.titulo"
             class="detalhe-foto2"
             @error="temFoto2 = false"
@@ -59,13 +59,17 @@
 </template>
 
 <script>
+import { formatarData, stripHtml } from '@/utils/formatters'
+import { API_BASE_URL } from '@/utils/constants'
+
 export default {
   data() {
     return {
       atividade: null,
       carregando: true,
       temFoto: true,
-      temFoto2: true
+      temFoto2: true,
+      apiBaseUrl: API_BASE_URL
     }
   },
 
@@ -74,10 +78,13 @@ export default {
   },
 
   methods: {
+    formatarData,
+    stripHtml,
+
     async carregarAtividade() {
       const id = this.$route.params.id
       try {
-        const response = await fetch(`http://localhost:8080/atividades/${id}`)
+        const response = await fetch(`${API_BASE_URL}/atividades/${id}`)
         if (!response.ok) throw new Error("Não encontrada")
         this.atividade = await response.json()
       } catch (error) {
@@ -86,17 +93,6 @@ export default {
       } finally {
         this.carregando = false
       }
-    },
-
-    formatarData(data) {
-      if (!data) return ''
-      const [ano, mes, dia] = data.split('-')
-      return `${dia}/${mes}/${ano}`
-    },
-
-    stripHtml(html) {
-      if (!html) return ''
-      return html.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').trim()
     }
   }
 }

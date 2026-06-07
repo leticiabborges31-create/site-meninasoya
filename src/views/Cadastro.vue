@@ -159,12 +159,9 @@ import AppInput from '@/components/AppInput.vue'
 import AppSelect from '@/components/AppSelect.vue'
 import AppButton from '@/components/AppButton.vue'
 import api from '@/service/api'
+import { UFS as UFS_LIST } from '@/utils/constants'
 
-const UFS = [
-  'AC','AL','AP','AM','BA','CE','DF','ES','GO','MA',
-  'MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN',
-  'RS','RO','RR','SC','SP','SE','TO'
-].map(s => ({ value: s, label: s }))
+const UFS = UFS_LIST.map(s => ({ value: s, label: s }))
 
 const FORM_VAZIO = () => ({
   nome: '', email: '', cpf: '', idade: null,

@@ -317,6 +317,9 @@
 
 <script>
 import PainelShell from '@/components/PainelShell.vue'
+import { formatarData } from '@/utils/formatters'
+import { getToken, isLogado, logout } from '@/utils/auth'
+import { API_BASE_URL, UFS } from '@/utils/constants'
 
 export default {
   components: { PainelShell },
@@ -354,7 +357,7 @@ export default {
       publicado: false,
       erroMsg: '',
 
-      ufs: ['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO']
+      ufs: UFS
     }
   },
 
@@ -368,7 +371,7 @@ export default {
   },
 
   mounted() {
-    if (localStorage.getItem("logado") !== "true") {
+    if (!isLogado()) {
       this.$router.push("/admin")
       return
     }
@@ -377,16 +380,16 @@ export default {
 
   methods: {
     token() {
-      return localStorage.getItem("token")
+      return getToken()
     },
 
     async carregarDashboard() {
       try {
         const [profRes, ativRes] = await Promise.all([
-          fetch("http://localhost:8080/api/professores/me", {
+          fetch(`${API_BASE_URL}/api/professores/me`, {
             headers: { "Authorization": `Bearer ${this.token()}` }
           }),
-          fetch("http://localhost:8080/atividades/minhas", {
+          fetch(`${API_BASE_URL}/atividades/minhas`, {
             headers: { "Authorization": `Bearer ${this.token()}` }
           })
         ])
@@ -412,7 +415,7 @@ export default {
     async carregarMinhasAtividades() {
       this.carregandoAtividades = true
       try {
-        const res = await fetch("http://localhost:8080/atividades/minhas", {
+        const res = await fetch(`${API_BASE_URL}/atividades/minhas`, {
           headers: { "Authorization": `Bearer ${this.token()}` }
         })
         if (res.ok) this.minhasAtividades = await res.json()
@@ -437,7 +440,7 @@ export default {
     async deletarAtividade(id) {
       if (!confirm("Deseja excluir esta atividade?")) return
       try {
-        const res = await fetch(`http://localhost:8080/atividades/${id}`, {
+        const res = await fetch(`${API_BASE_URL}/atividades/${id}`, {
           method: "DELETE",
           headers: { "Authorization": `Bearer ${this.token()}` }
         })
@@ -459,7 +462,7 @@ export default {
         if (this.file) formData.append("foto", this.file)
         if (this.file2) formData.append("foto2", this.file2)
 
-        const res = await fetch("http://localhost:8080/atividades", {
+        const res = await fetch(`${API_BASE_URL}/atividades`, {
           method: "POST",
           headers: { "Authorization": `Bearer ${this.token()}` },
           body: formData
@@ -495,7 +498,7 @@ export default {
         const payload = { ...this.editandoPerfil }
         if (!payload.senha) delete payload.senha
 
-        const res = await fetch(`http://localhost:8080/api/professores/${this.professorId}`, {
+        const res = await fetch(`${API_BASE_URL}/api/professores/${this.professorId}`, {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
@@ -527,17 +530,10 @@ export default {
       }
     },
 
-    formatarData(d) {
-      if (!d) return '—'
-      const [y, m, day] = d.split('-')
-      return `${day}/${m}/${y}`
-    },
+    formatarData,
 
     logout() {
-      localStorage.removeItem("logado")
-      localStorage.removeItem("usuario")
-      localStorage.removeItem("token")
-      this.$router.push("/admin")
+      logout(this.$router)
     }
   }
 }

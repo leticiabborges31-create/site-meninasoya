@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { isLogado } from '@/utils/auth'
 
 import HomeView from '../views/HomeView.vue'
 import Admin from '../views/Login.vue'
@@ -27,8 +28,7 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  const logado = localStorage.getItem("logado")
-  if ((to.path === "/painel" || to.path === "/painel-admin") && logado !== "true") {
+  if ((to.path === "/painel" || to.path === "/painel-admin") && !isLogado()) {
     next("/admin")
   } else {
     next()

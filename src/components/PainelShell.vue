@@ -91,6 +91,8 @@
 </template>
 
 <script>
+import { getToken } from '@/utils/auth'
+
 export default {
   name: 'PainelShell',
   props: {
@@ -114,7 +116,7 @@ export default {
   },
   methods: {
     carregarUsuario() {
-      const token = localStorage.getItem('token')
+      const token = getToken()
       if (!token) return
       try {
         const payload = JSON.parse(atob(token.split('.')[1]))

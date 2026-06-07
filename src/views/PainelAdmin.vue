@@ -675,8 +675,11 @@
 
 <script>
 import PainelShell from '@/components/PainelShell.vue'
+import { formatarData, formatCpf } from '@/utils/formatters'
+import { getToken, isLogado, logout } from '@/utils/auth'
+import { API_BASE_URL, UFS } from '@/utils/constants'
 
-const API = "http://localhost:8080"
+const API = API_BASE_URL
 
 export default {
   components: { PainelShell },
@@ -701,7 +704,7 @@ export default {
       modalSenha: false,
       confirmModal: { show: false, titulo: '', mensagem: '', variante: 'warning', labelOk: 'Confirmar', _resolve: null },
       toast: { show: false, mensagem: '', variante: 'sucesso' },
-      ufs: ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'],
+      ufs: UFS,
       instituicoes: [],
       instituicao: { nome: '', tipo: '', cidade: '', uf: '', emailContato: '' },
       editandoInstituicao: { id: null, nome: '', tipo: '', cidade: '', uf: '', emailContato: '' },
@@ -720,7 +723,7 @@ export default {
   },
 
   mounted() {
-    if (localStorage.getItem("logado") !== "true") {
+    if (!isLogado()) {
       this.$router.push("/admin")
       return
     }
@@ -743,15 +746,10 @@ export default {
 
   methods: {
     token() {
-      return localStorage.getItem("token")
+      return getToken()
     },
 
-    formatCpf(cpf) {
-      if (!cpf) return '—'
-      const d = cpf.replace(/\D/g, '')
-      if (d.length !== 11) return cpf
-      return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4')
-    },
+    formatCpf,
 
     mostrarToast(mensagem, variante = 'sucesso') {
       this.toast = { show: true, mensagem, variante }
@@ -781,11 +779,7 @@ export default {
       } catch (e) { console.error(e) }
     },
 
-    formatarData(data) {
-      if (!data) return ''
-      const [ano, mes, dia] = data.split('-')
-      return `${dia}/${mes}/${ano}`
-    },
+    formatarData,
 
     // MUDANÇA 2: método para formatar o intervalo de vigência
     formatarVigencia(inicio, fim) {
@@ -1127,10 +1121,7 @@ export default {
     },
 
     logout() {
-      localStorage.removeItem("logado")
-      localStorage.removeItem("token")
-      localStorage.removeItem("usuario")
-      this.$router.push("/admin")
+      logout(this.$router)
     }
   }
 }
